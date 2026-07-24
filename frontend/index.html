@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Civic Events</title>
+  <meta name="description" content="Civic Events frontend - discover, register, and manage community events." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ==================== AUTH SECTION ==================== -->
+  <!-- Role guard: show only when not authenticated -->
+  <div id="auth-section" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-700 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+
+      <div id="login-view" class="view-section">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="h-10 w-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg">C</div>
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Welcome back</h1>
+            <p class="text-sm text-slate-500">Sign in to Civic Events</p>
+          </div>
+        </div>
+        <form id="login-form" novalidate autocomplete="email">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1" for="login-email">Email</label>
+            <input id="login-email" type="email" required autocomplete="email" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" placeholder="you@example.com" />
+            <p class="hidden text-xs text-red-600 mt-1" id="login-email-error">Please enter a valid email.</p>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-medium text-slate-700 mb-1" for="login-password">Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" placeholder="••••••••" />
+            <p class="hidden text-xs text-red-600 mt-1" id="login-password-error">Password is required.</p>
+          </div>
+          <button type="submit" class="w-full inline-flex justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Sign in</button>
+        </form>
+        <p class="mt-4 text-center text-sm text-slate-600">Don't have an account? <a href="#" id="link-to-signup" class="font-medium text-blue-600 hover:text-blue-500">Sign up</a></p>
+      </div>
+
+      <div id="signup-view" class="view-section hidden">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="h-10 w-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg">C</div>
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Create account</h1>
+            <p class="text-sm text-slate-500">Join Civic Events today</p>
+          </div>
+        </div>
+        <form id="signup-form" novalidate autocomplete="name email new-password">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1" for="signup-name">Full name</label>
+            <input id="signup-name" type="text" required autocomplete="name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" placeholder="Jane Doe" />
+            <p class="hidden text-xs text-red-600 mt-1" id="signup-name-error">Full name is required.</p>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1" for="signup-email">Email</label>
+            <input id="signup-email" type="email" required autocomplete="email" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" placeholder="you@example.com" />
+            <p class="hidden text-xs text-red-600 mt-1" id="signup-email-error">Please enter a valid email.</p>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1" for="signup-password">Password</label>
+            <input id="signup-password" type="password" required autocomplete="new-password" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" placeholder="Strong password" />
+            <p class="mt-1 text-xs text-slate-500">Min 8 chars, mixed case, number &amp; special character.</p>
+            <div class="mt-2 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden" aria-hidden="true">
+              <div id="password-strength-bar" class="h-full rounded-full bg-red-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="password-strength-text" class="mt-1 text-xs text-slate-500">Enter a password</p>
+            <p class="hidden text-xs text-red-600 mt-1" id="signup-password-error">Password does not meet requirements.</p>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-medium text-slate-700 mb-1" for="signup-confirm-password">Confirm password</label>
+            <input id="signup-confirm-password" type="password" required autocomplete="new-password" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500" placeholder="Repeat password" />
+            <p class="hidden text-xs text-red-600 mt-1" id="signup-confirm-error">Passwords do not match.</p>
+          </div>
+          <button type="submit" class="w-full inline-flex justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500">Sign up</button>
+        </form>
+        <p class="mt-4 text-center text-sm text-slate-600">Already have an account? <a href="#" id="link-to-login" class="font-medium text-blue-600 hover:text-blue-500">Sign in</a></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== APP SECTION ==================== -->
+  <!-- Role guard: app shell is hidden until login -->
+  <div id="app-section" class="hidden min-h-screen flex flex-col">
+
+    <header class="bg-white/80 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex h-16 items-center justify-between">
+          <div class="flex items-center gap-4">
+            <button id="mobile-menu-btn" class="lg:hidden rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Menu">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <a href="#" class="flex items-center gap-2 text-blue-700" data-view="home">
+              <div class="h-8 w-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">C</div>
+              <span class="text-lg font-bold tracking-tight text-slate-900">Civic Events</span>
+            </a>
+          </div>
+
+          <div class="hidden lg:flex flex-1 max-w-lg mx-8">
+            <label for="global-search" class="sr-only">Search events</label>
+            <div class="relative w-full">
+              <input id="global-search" type="search" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 pl-10 text-sm focus:border-blue-500" placeholder="Search events..." />
+              <svg class="absolute left-3 top-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-4">
+            <button id="notification-bell-btn" class="relative rounded-full p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+              <span id="notification-badge" class="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white hidden">0</span>
+            </button>
+
+            <div class="relative">
+              <button id="profile-dropdown-btn" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50">
+                <span id="nav-user-name">User</span>
+                <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+              </button>
+              <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-52 origin-top-right rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                <a href="#" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50" data-view="profile">Profile</a>
+                <a href="#" id="btn-view-my-registrations" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">My events</a>
+                <a href="#" id="btn-view-dashboard" class="nav-link hidden block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 admin-only">Dashboard</a>
+                <div class="border-t border-slate-200 my-1"></div>
+                <a href="#" id="logout-btn" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Sign out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden pb-4">
+          <div class="flex flex-col gap-1">
+            <a href="#" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" data-view="events">Events</a>
+            <a href="#" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" data-view="announcements">Announcements</a>
+            <a href="#" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" data-view="promos">Promos</a>
+            <a href="#" class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 admin-only" data-view="dashboard">Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+
+        <section id="view-home" class="view-section">
+          <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 p-8 sm:p-12 text-white mb-6">
+            <h2 class="text-3xl font-bold mb-2">Discover community events</h2>
+            <p class="text-blue-100 max-w-2xl">Register for events, stay updated with announcements, and explore promos in your area.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+              <h3 class="font-semibold text-slate-900">Events</h3>
+              <p class="mt-1 text-sm text-slate-500">Browse and register for upcoming events.</p>
+              <a href="#" class="nav-link mt-3 inline-flex text-sm font-medium text-blue-600 hover:text-blue-500" data-view="events">View events &rarr;</a>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+              <h3 class="font-semibold text-slate-900">Announcements</h3>
+              <p class="mt-1 text-sm text-slate-500">Listen to the latest audio announcements.</p>
+              <a href="#" class="nav-link mt-3 inline-flex text-sm font-medium text-blue-600 hover:text-blue-500" data-view="announcements">Listen now &rarr;</a>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+              <h3 class="font-semibold text-slate-900">Promos</h3>
+              <p class="mt-1 text-sm text-slate-500">Watch promo videos with captions.</p>
+              <a href="#" class="nav-link mt-3 inline-flex text-sm font-medium text-blue-600 hover:text-blue-500" data-view="promos">Watch promos &rarr;</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-events" class="view-section hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-2xl font-bold text-slate-900">Events</h2>
+            <div class="flex items-center gap-2">
+              <label class="sr-only" for="events-search">Search events</label>
+              <input id="events-search" type="search" placeholder="Search events..." class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500" />
+              <button id="btn-create-event" class="admin-only hidden rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500">Create Event</button>
+            </div>
+          </div>
+          <div id="events-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div id="events-pagination" class="mt-6 flex items-center justify-between"></div>
+        </section>
+
+        <section id="view-event-detail" class="view-section hidden">
+          <div id="event-detail-container" class="bg-white rounded-xl border border-slate-200 p-6"></div>
+          <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-semibold text-slate-900">Feedback</h3>
+                <span id="feedback-average" class="text-sm text-slate-500"></span>
+              </div>
+              <div id="feedback-list"></div>
+              <form id="feedback-form" class="mt-4 hidden">
+                <label class="block text-sm font-medium text-slate-700 mb-1" for="feedback-rating">Rating</label>
+                <select id="feedback-rating" required class="mb-3 w-40 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                  <option value="">Select</option>
+                  <option value="5">5</option>
+                  <option value="4">4</option>
+                  <option value="3">3</option>
+                  <option value="2">2</option>
+                  <option value="1">1</option>
+                </select>
+                <label class="block text-sm font-medium text-slate-700 mb-1" for="feedback-comment">Comment</label>
+                <textarea id="feedback-comment" rows="3" class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Share your experience"></textarea>
+                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">Submit Feedback</button>
+              </form>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-6">
+              <h3 class="text-lg font-semibold text-slate-900 mb-3">Registrants</h3>
+              <div id="registrants-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-announcements" class="view-section hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold text-slate-900">Announcements</h2>
+            <button id="btn-create-announcement" class="admin-only hidden rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">New Announcement</button>
+          </div>
+          <div id="announcements-list" class="space-y-3"></div>
+        </section>
+
+        <section id="view-announcement-detail" class="view-section hidden">
+          <div id="announcement-detail-container" class="bg-white rounded-xl border border-slate-200 p-6"></div>
+        </section>
+
+        <section id="view-promos" class="view-section hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold text-slate-900">Promos</h2>
+            <button id="btn-create-promo" class="admin-only hidden rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">New Promo</button>
+          </div>
+          <div id="promos-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <section id="view-promo-detail" class="view-section hidden">
+          <div id="promo-detail-container" class="bg-white rounded-xl border border-slate-200 p-6"></div>
+        </section>
+
+        <section id="view-notifications" class="view-section hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold text-slate-900">Notifications</h2>
+            <button id="mark-all-read-page" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">Mark all as read</button>
+          </div>
+          <div id="notifications-list" class="space-y-3"></div>
+        </section>
+
+        <section id="view-dashboard" class="view-section hidden">
+          <h2 class="text-2xl font-bold text-slate-900 mb-4">Dashboard</h2>
+          <p id="dashboard-role-notice" class="hidden text-sm text-red-600 mb-3">Admins only.</p>
+          <div id="dashboard-stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          <div class="mt-8 bg-white rounded-xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-slate-900">Users</h3>
+              <span class="text-xs text-slate-500">Admin only</span>
+            </div>
+            <div id="admin-users-table" class="mt-4"></div>
+          </div>
+        </section>
+
+        <section id="view-profile" class="view-section hidden">
+          <div class="max-w-2xl">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4">Profile</h2>
+            <div class="bg-white rounded-xl border border-slate-200 p-6">
+              <form id="profile-form">
+                <div class="mb-4">
+                  <label class="block text-sm font-medium text-slate-700 mb-1" for="profile-name">Full name</label>
+                  <input id="profile-name" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div class="mb-4">
+                  <label class="block text-sm font-medium text-slate-700 mb-1" for="profile-email">Email</label>
+                  <input id="profile-email" type="email" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                  <p class="text-xs text-slate-500 mt-1">Changing email may trigger a confirmation flow.</p>
+                </div>
+                <div class="mb-2">
+                  <label class="block text-sm font-medium text-slate-700 mb-1">Role</label>
+                  <input id="profile-role" type="text" disabled class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-sm text-slate-500" />
+                  <p class="text-xs text-slate-500 mt-1">Role cannot be changed from profile.</p>
+                </div>
+                <button type="submit" class="mt-4 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">Update profile</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-my-registrations" class="view-section hidden">
+          <h2 class="text-2xl font-bold text-slate-900 mb-4">My events</h2>
+          <div id="my-registrations-list" class="space-y-3"></div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+        <p class="text-sm text-slate-500">&copy; Civic Events. For support contact admin.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Notification Drawer -->
+  <div id="notification-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="notification-drawer-backdrop" class="absolute inset-0 bg-black/40"></div>
+    <aside class="absolute right-0 top-0 h-full w-full sm:w-96 bg-white shadow-xl translate-x-full transition-transform duration-200 flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <h3 class="text-base font-semibold text-slate-900">Notifications</h3>
+        <button id="close-notification-drawer" class="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Close notifications">✕</button>
+      </div>
+      <div id="notification-drawer-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      <div class="border-t border-slate-200 p-3">
+        <button id="mark-all-read" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">Mark all as read</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2" aria-live="polite"></div>
+
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div id="modal-content" class="w-full max-w-lg rounded-xl bg-white shadow-xl p-6"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/announcements.js"></script>
+  <script src="js/promos.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/registrations.js"></script>
+
+</body>
+</html>
