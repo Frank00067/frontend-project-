@@ -1,8 +1,8 @@
 window.APP_CONFIG = {
   // Change this to your deployed backend base, for example:
   // - Live backend: 'https://your-backend.onrender.com/api'
-  // - Local backend: 'http://localhost:3000/api'
-  apiBaseUrl: 'http://localhost:3000/api',
+  // - Local backend: 'http://localhost:4000/api'
+  apiBaseUrl: 'http://localhost:4000/api',
   storageKey: 'civic_events_auth',
   sessionStorage: false,
   endpoints: {
